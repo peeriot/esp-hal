@@ -70,9 +70,15 @@ pub(crate) fn get_flash_size() -> u32 {
     {
         let id = maybe_with_critical_section(|| {
             let spi1 = esp_hal::peripherals::SPI1::regs();
+            // A ROM flash read leaves a dummy phase configured. Some chips apply it to RDID
+            // too, which shifts the id in the buffer.
+            let user = spi1.user().read().bits();
+            spi1.user().modify(|_, w| w.usr_dummy().clear_bit());
             spi1.cmd().write(|w| w.flash_rdid().set_bit());
             while spi1.cmd().read().flash_rdid().bit_is_set() {}
-            spi1.w(0).read().buf().bits() & 0x00FF_FFFF
+            let id = spi1.w(0).read().buf().bits() & 0x00FF_FFFF;
+            spi1.user().write(|w| unsafe { w.bits(user) });
+            id
         });
 
         const KB: u32 = 1024;
