@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Flash size detection no longer returns 0 after a ROM flash read on chips that apply the leftover dummy phase to RDID (ESP32-C5)
 
 ### Removed
 
